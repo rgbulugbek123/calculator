@@ -5,41 +5,50 @@ const clearing = document.querySelector('.remove-element-c')
 const delonce = document.querySelector('.remove-element-r')
 const equal = document.querySelector('.equal')
 const dot = document.querySelector('.dot')
+
+const operators = ['+', '-', '*', '/']
+
+input.readOnly = true
+
+function getCurrentNumber() {
+    return input.value.split(/[+\-*/]/).at(-1)
+}
+
 nums.forEach(num => {
     num.addEventListener('click', () => {
-        if (
-            num.textContent === '0' &&
-            (input.value == '' || input.value[0] == '0')
-        ) {
-            input.value = '0'
-            return
-        } else if (input.value[0] == '0') {
-            input.value = num.textContent
+        if (input.value === 'error') input.value = ''
+
+        const currentNumber = getCurrentNumber()
+
+        if (currentNumber === '0') {
+            input.value = input.value.slice(0, -1)
+            input.value += num.textContent
         } else {
             input.value += num.textContent
         }
     })
 })
+
 delonce.addEventListener('click', () => {
-    const deleteOnce = input.value.slice(0, -1)
-    input.value = deleteOnce
+    input.value = input.value.slice(0, -1)
 })
 
 clearing.addEventListener('click', () => {
-    const emptyString = ''
-    input.value = emptyString
+    input.value = ''
 })
 
 signs.forEach(sign => {
     sign.addEventListener('click', () => {
-        const operators = ['+', '-', '*', '÷']
+        if (input.value === '' || input.value === 'error') return
 
-        if (input.value === '') return
-
-        if (operators.includes(input.value.at(-1)))
+        if (operators.includes(input.value.at(-1))) {
             input.value = input.value.slice(0, -1)
+        }
+
         if (sign.textContent === '✕') {
             input.value += '*'
+        } else if (sign.textContent === '÷') {
+            input.value += '/'
         } else {
             input.value += sign.textContent
         }
@@ -47,11 +56,15 @@ signs.forEach(sign => {
 })
 
 equal.addEventListener('click', () => {
+    if (input.value === '') return
+
     try {
-        if (!Number.isFinite(eval(input.value))) {
+        const result = eval(input.value)
+
+        if (!Number.isFinite(result)) {
             input.value = 'error'
         } else {
-            input.value = eval(input.value)
+            input.value = result
         }
     } catch {
         input.value = 'error'
@@ -59,9 +72,15 @@ equal.addEventListener('click', () => {
 })
 
 dot.addEventListener('click', () => {
-    if (input.value.includes(dot.textContent)) return
-    if (input.value === '') input.value += '0'
-    input.value += dot.textContent
-})
+    if (input.value === 'error') input.value = ''
 
-console.log(5 / 0)
+    const currentNumber = getCurrentNumber()
+
+    if (currentNumber.includes('.')) return
+
+    if (currentNumber === '') {
+        input.value += '0'
+    }
+
+    input.value += '.'
+})
